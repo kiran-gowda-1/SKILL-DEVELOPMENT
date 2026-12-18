@@ -1,0 +1,6 @@
+{
+  "name": "TriviaForge",
+  "description": "Build custom multiple-choice trivia quizzes, take timed or untimed assessments, and track your quiz score history.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

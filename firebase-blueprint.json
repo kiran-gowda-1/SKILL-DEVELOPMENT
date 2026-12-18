@@ -1,0 +1,293 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Registered user profile and study preferences, isolated to the owner.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID matching the document ID."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254,
+          "description": "Verified email address of the user."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Publicly shown display name on created quizzes."
+        },
+        "studyTrack": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80,
+          "description": "Optional subject focus or study track."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["member"],
+          "description": "Standard member role locked at creation."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of account creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest profile update."
+        }
+      },
+      "required": ["uid", "email", "displayName", "studyTrack", "role", "createdAt", "updatedAt"]
+    },
+    "Quiz": {
+      "title": "Quiz",
+      "description": "A trivia quiz created by a user.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120,
+          "description": "Quiz title."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500,
+          "description": "Short summary of quiz topics."
+        },
+        "category": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "description": "Quiz subject category."
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["Beginner", "Intermediate", "Advanced"],
+          "description": "Difficulty level."
+        },
+        "timeLimitMinutes": {
+          "type": "integer",
+          "description": "Time limit in minutes (0 for untimed, max 120)."
+        },
+        "questionCount": {
+          "type": "integer",
+          "description": "Cached count of questions in the subcollection (0 to 50)."
+        },
+        "isPublished": {
+          "type": "boolean",
+          "description": "Whether other signed-in users can view and take the quiz."
+        },
+        "creatorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the quiz author."
+        },
+        "creatorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Display name of the quiz author."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of quiz creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update."
+        }
+      },
+      "required": [
+        "title",
+        "description",
+        "category",
+        "difficulty",
+        "timeLimitMinutes",
+        "questionCount",
+        "isPublished",
+        "creatorId",
+        "creatorName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Question": {
+      "title": "Question",
+      "description": "A multiple-choice question belonging to a quiz.",
+      "type": "object",
+      "properties": {
+        "quizId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Parent quiz document ID."
+        },
+        "creatorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the question author."
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 400,
+          "description": "The question prompt text."
+        },
+        "options": {
+          "type": "array",
+          "description": "2 to 4 multiple-choice answer strings."
+        },
+        "correctIndex": {
+          "type": "integer",
+          "description": "Zero-based index of the correct answer in options."
+        },
+        "explanation": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 400,
+          "description": "Optional explanation shown after quiz submission."
+        },
+        "order": {
+          "type": "integer",
+          "description": "Display order index (0 to 100)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of update."
+        }
+      },
+      "required": [
+        "quizId",
+        "creatorId",
+        "prompt",
+        "options",
+        "correctIndex",
+        "explanation",
+        "order",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "QuizAttempt": {
+      "title": "QuizAttempt",
+      "description": "Stored evaluation result of a completed quiz attempt.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the participant."
+        },
+        "quizId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Quiz ID that was attempted."
+        },
+        "quizTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Snapshot of quiz title at time of attempt."
+        },
+        "quizCategory": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "description": "Snapshot of quiz category."
+        },
+        "score": {
+          "type": "integer",
+          "description": "Number of correct answers."
+        },
+        "totalQuestions": {
+          "type": "integer",
+          "description": "Total number of questions evaluated."
+        },
+        "percentage": {
+          "type": "integer",
+          "description": "Calculated score percentage (0 to 100)."
+        },
+        "answers": {
+          "type": "array",
+          "description": "Selected option index per question (-1 if unanswered)."
+        },
+        "timeSpentSeconds": {
+          "type": "integer",
+          "description": "Total seconds taken to complete the quiz."
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of quiz completion."
+        }
+      },
+      "required": [
+        "userId",
+        "quizId",
+        "quizTitle",
+        "quizCategory",
+        "score",
+        "totalQuestions",
+        "percentage",
+        "answers",
+        "timeSpentSeconds",
+        "completedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "User profile records with PII restricted to the owning user."
+    },
+    "/quizzes/{quizId}": {
+      "schema": {
+        "$ref": "#/entities/Quiz"
+      },
+      "description": "Quizzes created by users; published quizzes can be read and taken by signed-in users."
+    },
+    "/quizzes/{quizId}/questions/{questionId}": {
+      "schema": {
+        "$ref": "#/entities/Question"
+      },
+      "description": "Multiple-choice questions belonging to a parent quiz."
+    },
+    "/attempts/{attemptId}": {
+      "schema": {
+        "$ref": "#/entities/QuizAttempt"
+      },
+      "description": "Saved quiz evaluation results owned by each participant."
+    }
+  }
+}
